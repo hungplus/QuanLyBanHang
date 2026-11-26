@@ -1,10 +1,11 @@
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, 
-    QLineEdit, QComboBox, QPushButton, QMessageBox, QCompleter, QDialog,
+    QLineEdit, QComboBox, QPushButton, QMessageBox, QDialog,
     QTableWidget, QTableWidgetItem, QHeaderView
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QStringListModel, QTime
 from PyQt6.QtGui import QIntValidator, QFont
+from utils.tien_ich import CompleterKhongDau # Đã nhập Completer thông minh
 
 # ==============================================================
 # CỬA SỔ POPUP THÊM ĐỐI TÁC
@@ -15,17 +16,13 @@ class PopupThemNPP(QDialog):
         self.db = db_manager
         self.setWindowTitle("Thêm Đối Tác / Nhân Viên Mới")
         
-        # SỬA LỖI: Cấu hình kích thước tối thiểu cho phép kéo giãn
         self.setMinimumSize(550, 350)
         self.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, False)
-        
-        # SỬA LỖI: Dùng đúng hàm setStyleSheet để định dạng chữ cho các nhãn
         self.setStyleSheet("QLabel { font-size: 20px; font-weight: bold; color: #2c3e50; }")
 
         layout = QVBoxLayout()
         form_layout = QFormLayout()
         
-        # CẬP NHẬT: Kích thước chữ và khung nhập liệu to như bên tab Quản lý Kho
         css_input = "font-size: 22px; padding: 10px; border: 2px solid #bdc3c7; border-radius: 6px;"
         
         self.cb_ten_npp = QComboBox()
@@ -51,7 +48,6 @@ class PopupThemNPP(QDialog):
 
         btn_layout = QHBoxLayout()
         
-        # CẬP NHẬT: Nút Hủy và Lưu to hơn, viền bo tròn giống tab Quản lý Kho
         btn_huy = QPushButton("Hủy")
         btn_huy.setStyleSheet("""
             QPushButton {font-size: 22px; font-weight: bold; background-color: #ecf0f1; color: #2c3e50; padding: 12px 20px; border: 2px solid #bdc3c7; border-radius: 6px;}
@@ -108,7 +104,6 @@ class TabNhapHang(QWidget):
         lbl_tieu_de.setAlignment(Qt.AlignmentFlag.AlignCenter)
         main_layout.addWidget(lbl_tieu_de)
 
-        # KHU VỰC 1: FORM NHẬP LIỆU
         form_layout = QFormLayout()
         form_layout.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
         form_layout.setSpacing(15)
@@ -121,15 +116,14 @@ class TabNhapHang(QWidget):
         self.txt_ma_vach.setPlaceholderText("Tít mã vạch hoặc gõ mã SKU...")
         self.txt_ma_vach.returnPressed.connect(self.xu_ly_quet_ma_vach)
 
+        # NPP KHONG DAU
         npp_layout = QHBoxLayout()
         self.txt_npp = QLineEdit()
         self.txt_npp.setStyleSheet(css_input)
-        self.txt_npp.setPlaceholderText("Gõ để tìm (hoặc bỏ trống)...")
+        self.txt_npp.setPlaceholderText("Gõ không dấu để tìm nhanh NPP...")
         
-        self.completer_npp = QCompleter([], self)
-        self.completer_npp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self.completer_npp.setFilterMode(Qt.MatchFlag.MatchContains)
-        self.completer_npp.popup().setStyleSheet("QListView { font-size: 20px; }")
+        self.completer_npp = CompleterKhongDau([], self)
+        self.completer_npp.popup().setStyleSheet("QListView { font-size: 20px; } QListView::item { min-height: 40px; padding-left: 10px; }")
         self.txt_npp.setCompleter(self.completer_npp)
         
         self.btn_them_npp = QPushButton(" ➕ ")
@@ -141,23 +135,21 @@ class TabNhapHang(QWidget):
         npp_layout.addWidget(self.txt_npp)
         npp_layout.addWidget(self.btn_them_npp)
 
+        # SALE KHONG DAU
         self.txt_sale = QLineEdit()
         self.txt_sale.setStyleSheet(css_input)
         
-        self.completer_sale = QCompleter([], self)
-        self.completer_sale.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self.completer_sale.setFilterMode(Qt.MatchFlag.MatchContains)
-        self.completer_sale.popup().setStyleSheet("QListView { font-size: 20px; }")
+        self.completer_sale = CompleterKhongDau([], self)
+        self.completer_sale.popup().setStyleSheet("QListView { font-size: 20px; } QListView::item { min-height: 40px; padding-left: 10px; }")
         self.txt_sale.setCompleter(self.completer_sale)
         self.txt_npp.textChanged.connect(self.cap_nhat_goi_y_sale)
 
+        # SAN PHAM KHONG DAU
         self.txt_san_pham_nhap = QLineEdit()
         self.txt_san_pham_nhap.setStyleSheet(css_input)
         
-        self.completer_nhap = QCompleter([], self)
-        self.completer_nhap.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self.completer_nhap.setFilterMode(Qt.MatchFlag.MatchContains)
-        self.completer_nhap.popup().setStyleSheet("QListView { font-size: 20px; }")
+        self.completer_nhap = CompleterKhongDau([], self)
+        self.completer_nhap.popup().setStyleSheet("QListView { font-size: 20px; } QListView::item { min-height: 40px; padding-left: 10px; }")
         self.txt_san_pham_nhap.setCompleter(self.completer_nhap)
 
         sl_layout = QHBoxLayout()
@@ -189,19 +181,14 @@ class TabNhapHang(QWidget):
         gia_layout = QHBoxLayout()
         self.txt_gia_von = QLineEdit()
         self.txt_gia_von.setStyleSheet(css_input)
-        self.txt_gia_von.setPlaceholderText("Vốn: 31,8")
+        self.txt_gia_von.setPlaceholderText("Vốn: 31800")
         
         self.txt_gia_ban = QLineEdit()
         self.txt_gia_ban.setStyleSheet(css_input)
-        self.txt_gia_ban.setPlaceholderText("Bán lẻ: 35,0")
-        
-        self.btn_dau_phay = QPushButton(" , ")
-        self.btn_dau_phay.setStyleSheet("QPushButton { font-size: 24px; font-weight: bold; background-color: #ecf0f1; border: 1px solid #7f8c8d; border-radius: 4px; padding: 4px 20px;}")
-        self.btn_dau_phay.clicked.connect(self.them_dau_phay)
+        self.txt_gia_ban.setPlaceholderText("Bán lẻ: 35000")
         
         gia_layout.addWidget(self.txt_gia_von)
         gia_layout.addWidget(self.txt_gia_ban)
-        gia_layout.addWidget(self.btn_dau_phay)
 
         form_layout.addRow(QLabel("Mã Vạch (SKU):", styleSheet=lbl_style), self.txt_ma_vach)
         form_layout.addRow(QLabel("Nhà Phân Phối:", styleSheet=lbl_style), npp_layout)
@@ -247,14 +234,10 @@ class TabNhapHang(QWidget):
         self.bang_lich_su.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         self.bang_lich_su.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         
-        # Cột Tên Sản Phẩm sẽ tự động lấy phần không gian còn dư
         self.bang_lich_su.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        
-        # Ép chiều rộng cho cột Số Lượng to ra (Bạn có thể tăng giảm số 150)
         self.bang_lich_su.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Interactive)
         self.bang_lich_su.setColumnWidth(3, 150)
         
-        # Ép chiều rộng cho cột Giá Vốn to ra (Bạn có thể tăng giảm số 200)
         self.bang_lich_su.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Interactive)
         self.bang_lich_su.setColumnWidth(4, 200)
 
@@ -266,7 +249,8 @@ class TabNhapHang(QWidget):
     def tai_du_lieu(self):
         ds_npp = self.db.lay_danh_sach_npp_hoat_dong()
         danh_sach_goi_y_npp = ["Khách lẻ / Sale tự do"] + ds_npp
-        self.completer_npp.setModel(QStringListModel(danh_sach_goi_y_npp))
+        # Dùng cap_nhat_danh_sach thay vì setModel
+        self.completer_npp.cap_nhat_danh_sach(danh_sach_goi_y_npp)
         
         self.ds_tat_ca_sale = []
         for npp in danh_sach_goi_y_npp: 
@@ -275,22 +259,22 @@ class TabNhapHang(QWidget):
                 self.ds_tat_ca_sale.extend([f"{t} - {s}" if s else t for t, s in sales])
         
         self.ds_tat_ca_sale = list(set(self.ds_tat_ca_sale))
-        self.completer_sale.setModel(QStringListModel(self.ds_tat_ca_sale))
+        self.completer_sale.cap_nhat_danh_sach(self.ds_tat_ca_sale)
         
         ds_sp = self.db.lay_danh_sach_ten_san_pham()
-        self.completer_nhap.setModel(QStringListModel(ds_sp))
+        self.completer_nhap.cap_nhat_danh_sach(ds_sp)
 
     def cap_nhat_goi_y_sale(self):
         ten_npp_chon = self.txt_npp.text().strip()
         if not ten_npp_chon or ten_npp_chon == "Khách lẻ / Sale tự do":
-            self.completer_sale.setModel(QStringListModel(self.ds_tat_ca_sale))
+            self.completer_sale.cap_nhat_danh_sach(self.ds_tat_ca_sale)
         else:
             ds_sale = self.db.lay_danh_sach_sale_theo_npp(ten_npp_chon)
             if ds_sale: 
                 ds_goi_y = [f"{t} - {s}" if s else t for t, s in ds_sale]
-                self.completer_sale.setModel(QStringListModel(ds_goi_y))
+                self.completer_sale.cap_nhat_danh_sach(ds_goi_y)
             else:
-                self.completer_sale.setModel(QStringListModel(self.ds_tat_ca_sale))
+                self.completer_sale.cap_nhat_danh_sach(self.ds_tat_ca_sale)
 
     def mo_popup_them_npp(self):
         popup = PopupThemNPP(self.db, self.db.lay_danh_sach_npp_hoat_dong(), self)
@@ -302,17 +286,6 @@ class TabNhapHang(QWidget):
         sl = int(self.txt_so_luong.text() or 0)
         qc = int(self.txt_quy_cach.text() or 1)
         self.lbl_tong_nhap.setText(f"= Tổng: {sl * qc} đơn vị")
-
-    def them_dau_phay(self):
-        if self.txt_gia_ban.hasFocus():
-            hien_tai = self.txt_gia_ban.text()
-            if "," not in hien_tai and "." not in hien_tai:
-                self.txt_gia_ban.setText(hien_tai + "," if hien_tai else "0,")
-        else:
-            hien_tai = self.txt_gia_von.text()
-            if "," not in hien_tai and "." not in hien_tai:
-                self.txt_gia_von.setText(hien_tai + "," if hien_tai else "0,")
-            self.txt_gia_von.setFocus()
 
     def xu_ly_quet_ma_vach(self):
         ma_vach = self.txt_ma_vach.text().strip()
@@ -351,7 +324,10 @@ class TabNhapHang(QWidget):
             self.bang_lich_su.setItem(0, 1, QTableWidgetItem(ma_vach))
             self.bang_lich_su.setItem(0, 2, QTableWidgetItem(san_pham))
             self.bang_lich_su.setItem(0, 3, QTableWidgetItem(str(tong_so_luong)))
-            self.bang_lich_su.setItem(0, 4, QTableWidgetItem(str(gia_von)))
+            
+            # Làm đẹp số tiền giá vốn vừa nhập vào bảng lịch sử
+            chuoi_gv = f"{gia_von:,.0f}".replace(',', '.')
+            self.bang_lich_su.setItem(0, 4, QTableWidgetItem(chuoi_gv))
 
             self.txt_ma_vach.clear()
             self.txt_san_pham_nhap.clear()

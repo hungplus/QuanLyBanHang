@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QColor
+from utils.tien_ich import bo_dau_tieng_viet
 
 # ==============================================================
 # POPUP 1: SỬA THÔNG TIN ĐỐI TÁC VÀ ĐỔI TRẠNG THÁI
@@ -158,7 +159,7 @@ class TabDoiTac(QWidget):
         toolbar_layout = QHBoxLayout()
         
         self.txt_tim_kiem = QLineEdit()
-        self.txt_tim_kiem.setPlaceholderText("🔍 Gõ tên Đại lý, Tên Sale hoặc SĐT để tìm nhanh...")
+        self.txt_tim_kiem.setPlaceholderText("🔍 Gõ tên Đại lý, Tên Sale hoặc SĐT để tìm nhanh (Không dấu)...")
         self.txt_tim_kiem.setStyleSheet("font-size: 22px; padding: 8px; border: 1px solid #ccc; border-radius: 4px;")
         self.txt_tim_kiem.textChanged.connect(self.loc_du_lieu)
         
@@ -255,7 +256,8 @@ class TabDoiTac(QWidget):
         self.loc_du_lieu()
 
     def loc_du_lieu(self):
-        tu_khoa = self.txt_tim_kiem.text().lower()
+        # Bọc từ khóa qua hàm bỏ dấu tiếng việt
+        tu_khoa = bo_dau_tieng_viet(self.txt_tim_kiem.text().lower())
         kieu_loc = self.cb_loc_trang_thai.currentIndex() # 0: Đang làm, 1: Đã nghỉ, 2: Tất cả
         
         tt_can_tim = 1 if kieu_loc == 0 else (0 if kieu_loc == 1 else -1)
@@ -263,9 +265,11 @@ class TabDoiTac(QWidget):
         for r in range(self.bang.rowCount()):
             # Lấy các giá trị
             trang_thai = self.bang.item(r, 0).data(Qt.ItemDataRole.UserRole)
-            ten_npp = self.bang.item(r, 1).text().lower()
-            ten_sale = self.bang.item(r, 2).text().lower()
-            sdt = self.bang.item(r, 3).text().lower()
+            
+            # Bọc giá trị gốc qua hàm bỏ dấu tiếng việt
+            ten_npp = bo_dau_tieng_viet(self.bang.item(r, 1).text().lower())
+            ten_sale = bo_dau_tieng_viet(self.bang.item(r, 2).text().lower())
+            sdt = bo_dau_tieng_viet(self.bang.item(r, 3).text().lower())
             
             # Kiểm tra trạng thái
             khop_trang_thai = (tt_can_tim == -1) or (trang_thai == tt_can_tim)

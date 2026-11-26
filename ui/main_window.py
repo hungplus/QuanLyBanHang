@@ -1,13 +1,14 @@
 from PyQt6.QtWidgets import QMainWindow, QTabWidget, QApplication, QLabel
 from PyQt6.QtCore import QEvent, Qt
 
-from database_manager import DatabaseManager
-from tab_canh_bao import TabCanhBao
-from tab_tra_cuu import TabTraCuu
-from tab_ban_hang import TabBanHang
-from tab_nhap_hang import TabNhapHang
-from tab_quan_ly import TabQuanLy
-from tab_doi_tac import TabDoiTac
+from database.database_manager import DatabaseManager
+from ui.tabs.tab_canh_bao import TabCanhBao
+from ui.tabs.tab_tra_cuu import TabTraCuu
+from ui.tabs.tab_ban_hang import TabBanHang
+from ui.tabs.tab_nhap_hang import TabNhapHang
+from ui.tabs.tab_quan_ly import TabQuanLy
+from ui.tabs.tab_doi_tac import TabDoiTac
+from ui.tabs.tab_thong_ke import TabThongKe
 
 class PhanMemTapHoa(QMainWindow):
     def __init__(self):
@@ -30,6 +31,7 @@ class PhanMemTapHoa(QMainWindow):
         self.tab_nh = TabNhapHang(self.db)
         self.tab_ql = TabQuanLy(self.db)
         self.tab_dt = TabDoiTac(self.db)
+        self.tab_tk = TabThongKe(self.db)
 
         # 2. LẮP TAB VÀO GIAO DIỆN CHÍNH
         self.tabs.addTab(self.tab_bh, "🛒 Bán hàng (POS)")
@@ -38,7 +40,9 @@ class PhanMemTapHoa(QMainWindow):
         self.tabs.addTab(self.tab_nh, "📦 Nhập hàng")
         self.tabs.addTab(self.tab_ql, "⚙️ Quản lý Kho")
         self.tabs.addTab(self.tab_dt, "🤝 Đối tác")
-        
+        self.tabs.addTab(self.tab_tk, "📊 Thống Kê")
+
+        self.tab_bh.yeu_cau_lam_moi.connect(self.tab_tk.tai_du_lieu)
         self.setCentralWidget(self.tabs)
 
         # 3. KẾT NỐI TÍN HIỆU ĐỒNG BỘ DỮ LIỆU
